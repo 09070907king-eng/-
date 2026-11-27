@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>급여계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDF0F5;--card:#fff;--ink:#18212F;--mute:#6A7589;--line:#D9DFEA;--acc:#2447D6;--accbg:#E3E9FF;--onacc:#fff;--red:#D0453B;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151F;--card:#182030;--ink:#E8ECF5;--mute:#96A0B5;--line:#27324A;--acc:#8AA4FF;--accbg:#25315A;--onacc:#10151F;--red:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151F;--card:#182030;--ink:#E8ECF5;--mute:#96A0B5;--line:#27324A;--acc:#8AA4FF;--accbg:#25315A;--onacc:#10151F;--red:#FF8A80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px 14px 40px}
+button,input,select,textarea{font:inherit;color:inherit}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav h2{font-size:17px;font-weight:600;margin:0}
+.nav button{background:none;border:1px solid var(--line);border-radius:8px;min-width:40px;height:36px;cursor:pointer}
+.nav .today{font-size:13px;padding:0 10px}
+.sum{margin:4px 0 16px}
+.sum .lb{color:var(--mute);font-size:13px}
+.sum .big{font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.sum .sub{color:var(--mute);font-size:13px;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dow{text-align:center;font-size:12px;color:var(--mute);padding:4px 0}
+.dow.su{color:var(--red)}.dow.sa{color:var(--acc)}
+.cell{position:relative;aspect-ratio:1/1.12;background:var(--card);border:1.5px solid transparent;border-radius:8px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer}
+.cell.blank{background:none;cursor:default}
+.cell .d{font-size:13px;font-weight:600}
+.cell.su .d{color:var(--red)}
+.cell .p{font-size:10.5px;font-weight:600;color:var(--acc);font-variant-numeric:tabular-nums;min-height:14px}
+.cell.has{font-weight:600}
+.cell.tdy .d{text-decoration:underline;text-underline-offset:3px}
+.cell.sel{border-color:var(--acc)}
+.cell.pd::after{content:"";position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.legend{font-size:12px;color:var(--mute);margin:6px 2px 0}
+.panel{background:var(--card);border-radius:12px;padding:14px;margin-top:14px}
+.panel h2{font-size:15px;font-weight:600;margin:0 0 8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.item .t{font-size:13px;color:var(--mute)}
+.item .a{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item button,.lnk{background:none;border:none;color:var(--acc);cursor:pointer;font-size:13px;padding:4px 6px}
+.item button.del{color:var(--red)}
+.item input[type=time]{height:32px;width:110px}
+.warn{color:var(--red)}
+.empty{color:var(--mute);font-size:13px;padding:6px 0 10px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+label.w2,.w2{grid-column:1/-1}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;width:100%}
+input,select{height:40px}
+textarea{padding:8px 10px;min-height:96px;resize:vertical}
+input:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.btn{height:44px;border:none;border-radius:10px;background:var(--acc);color:var(--onacc);font-weight:600;cursor:pointer}
+.btn.sec{background:var(--accbg);color:var(--acc)}
+.nlmsg{font-size:13px;color:var(--mute)}
+.note{color:var(--mute);font-size:12px;margin-top:14px}
+:root{--c1:#2F6FED;--c2:#F08A24;--c3:#F2C230}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#6C9BFF;--c2:#FFA64D;--c3:#FFD84D}}
+:root[data-theme="dark"]{--c1:#6C9BFF;--c2:#FFA64D;--c3:#FFD84D}
+.top{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}
+.top h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+.top .by{font-size:14px;color:var(--mute)}
+.bar{display:flex;width:88%;height:7px;border-radius:4px;overflow:hidden}
+.bar i{flex:1}
+.bar.m{background:var(--line)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.lg{display:inline-flex;align-items:center;gap:4px;margin-right:10px}
+.lg i{width:10px;height:10px;border-radius:3px}
+.mwb{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.mwb b{height:40px;display:flex;align-items:center;font-size:15px;color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><h1>급여계산기</h1><span class="by">@이상혁</span></header>
+<div class="nav">
+<button id="prev" aria-label="이전 달">&lsaquo;</button>
+<h2 id="ttl"></h2>
+<div><button class="today" id="tdy">오늘</button> <button id="next" aria-label="다음 달">&rsaquo;</button></div>
+</div>
+<div class="sum">
+<div class="lb" id="lb"></div>
+<div class="big" id="total">0원</div>
+<div class="sub" id="sub"></div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="legend"><span class="lg"><i style="background:var(--c1)"></i>연회</span><span class="lg"><i style="background:var(--c2)"></i>심비디움</span><span class="lg"><i style="background:var(--c3)"></i>낮잔</span><br>한 날에 여러 곳이면 근무한 곳 수만큼(2곳이면 2칸, 3곳이면 3칸) 똑같이 나눠 칠하고, 금액은 그날 합계예요. 작은 점은 급여일이고, 주휴수당은 급여일 내역에 들어가요.</div>
+<section class="panel">
+<h2 id="payttl"></h2>
+<div id="pays"></div>
+</section>
+<section class="panel">
+<h2 id="dayttl"></h2>
+<div id="list"></div>
+<form id="f">
+<label>근무지<select id="place"><option>연회</option><option>심비디움</option><option>낮잔</option></select></label>
+<div class="mwb"><span>적용 시급(최저임금)</span><b id="mw"></b></div>
+<label class="w2">문장으로 입력 · 근무지(연회/심비디움/낮잔)를 적으면 그곳으로, "휴게 30분"을 적으면 휴게가 들어가요<textarea id="nl" placeholder="27일 금요일 15시&#10;28일 토요일 11시30분~22시&#10;29일 일요일 10시30분~19시(또는 18시)"></textarea></label>
+<button class="btn w2" type="button" id="nlgo">문장으로 근무 추가</button>
+<div class="nlmsg w2" id="nlmsg"></div>
+<label>시작<input id="start" type="time"></label>
+<label>종료<input id="end" type="time"></label>
+<label class="w2">휴게시간(분, 무급)<input id="brk" type="number" inputmode="numeric" min="0" placeholder="비우면 자동 (4시간당 30분)"></label>
+<label class="w2">반복<select id="rep"><option value="1">이날만</option><option value="4">매주 같은 요일, 4주</option><option value="8">매주 같은 요일, 8주</option></select></label>
+<button class="btn sec w2" type="submit">선택한 날에 직접 추가</button>
+</form>
+<div class="warn" id="warn" hidden>이 브라우저에서 저장이 막혀 있어요. 사생활 보호 모드를 끄고 다시 열어 주세요.</div>
+</section>
+<p class="note">세전 금액이에요. 시급은 근무 날짜의 연도별 최저임금(2025년 10,030원, 2026년 10,320원, 2027년 10,700원)으로 자동 적용해요. 계산 기준: 오후 10시~오전 6시와 하루 8시간 초과분은 1.5배(겹쳐도 1.5배), 휴게는 무급(적지 않으면 4시간당 30분 자동 차감), 주 15시간 이상이면 주휴수당(개근 가정, 주 근로시간÷40×8시간×시급). 급여는 직전 주 월~일 근무분을 금요일에 지급하고, 금요일이 공휴일이면 가까운 앞 영업일로 앞당겨요(앞이 휴일이면 뒤). 공휴일 목록은 2026년 12월~2027년까지 넣어 두었어요. 데이터는 이 폰의 브라우저에만 저장돼요.</p>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const HOL=new Set(['2026-12-25','2027-01-01','2027-02-08','2027-02-09','2027-03-01','2027-05-03','2027-05-05','2027-05-13','2027-07-19','2027-08-16','2027-09-14','2027-09-15','2027-09-16','2027-10-04','2027-10-11','2027-12-27']);
+let shifts=[],last={place:'',wage:'',start:'09:00',end:'18:00'};
+try{shifts=JSON.parse(localStorage.getItem('alba-shifts-v1')||'[]');Object.assign(last,JSON.parse(localStorage.getItem('alba-last-v1')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('alba-shifts-v1',JSON.stringify(shifts));localStorage.setItem('alba-last-v1',JSON.stringify(last))}catch(e){$('#warn').hidden=false}}
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dt=s=>new Date(s+'T00:00:00');
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=ymd(new Date());
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DOW=['일','월','화','수','목','금','토'];
+const fm=s=>{const d=dt(s);return (d.getMonth()+1)+'/'+d.getDate()+'('+DOW[d.getDay()]+')'};
+const tm=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const MW={2025:10030,2026:10320,2027:10700},wf=d=>MW[d.slice(0,4)]||(d<'2025'?10030:10700);
+const hf=h=>(Math.round(h*10)/10)+'시간';
+const short=n=>n>=10000?(Math.round(n/1000)/10)+'만':String(Math.round(n));
+let view=new Date();view.setDate(1);let sel=today;
+function calc(s){
+if(!s.start||!s.end)return null;
+const a=tm(s.start);let span=tm(s.end)-a;if(span<=0)span+=1440;
+const hasB=s.brk!==undefined&&s.brk!==''&&s.brk!==null;const bk=Math.min(hasB?Math.max(Number(s.brk)||0,0):Math.floor(span/240)*30,span);let skip=bk,w=0,n=0,p=0;
+for(let i=0;i<span;i++){if(skip>0){skip--;continue}const c=(a+i)%1440;if(c>=1320||c<360||w>=480)p++;else n++;w++}
+const wg=wf(s.date);
+return{n,p,wg,brk:bk,base:n/60*wg,prem:p/60*1.5*wg,h:(n+p)/60};
+}
+const biz=d=>d.getDay()>0&&d.getDay()<6&&!HOL.has(ymd(d));
+function payDay(fri){if(biz(fri))return fri;for(let k=1;k<=10;k++){if(biz(add(fri,-k)))return add(fri,-k);if(biz(add(fri,k)))return add(fri,k)}return fri}
+function weeks(){
+const m={};
+shifts.forEach(s=>{
+const d=dt(s.date),mo=add(d,-((d.getDay()+6)%7)),k=ymd(mo);
+const w=m[k]=m[k]||{k,mo,hrs:0,base:0,prem:0,ws:0,mins:0,open:0};
+const c=calc(s);if(!c){w.open++;return}
+w.hrs+=c.h;w.base+=c.base;w.prem+=c.prem;w.ws+=c.wg*(c.n+c.p);w.mins+=c.n+c.p;
+});
+return Object.values(m).map(w=>{
+const avg=w.mins?w.ws/w.mins:0;
+w.allow=w.hrs>=15?Math.min(w.hrs,40)/40*8*avg:0;
+w.total=Math.round(w.base+w.prem+w.allow);
+w.fri=add(w.mo,11);w.pd=ymd(payDay(w.fri));w.sun=add(w.mo,6);
+return w;
+}).sort((a,b)=>a.pd<b.pd?-1:1);
+}
+const PL=['연회','심비디움','낮잔'],PC=['var(--c1)','var(--c2)','var(--c3)'];
+const col=p=>{const i=PL.indexOf(p);return i<0?'var(--mute)':PC[i]};
+function bar(set){
+if(!set)return '<span class="bar"></span>';
+const ix=PL.map((p,i)=>set.has(p)?i:-1).filter(i=>i>=0);
+if(!ix.length)return '<span class="bar"><i style="background:var(--mute)"></i></span>';
+return '<span class="bar">'+ix.map(i=>'<i style="background:'+PC[i]+'"></i>').join('')+'</span>';
+}
+function render(){
+const y=view.getFullYear(),mo=view.getMonth(),pre=y+'-'+pad(mo+1)+'-';
+$('#ttl').textContent=y+'년 '+(mo+1)+'월';
+const ws=weeks(),mw=ws.filter(w=>w.pd.startsWith(pre)&&(w.total>0||w.open===0));
+const tot=mw.reduce((a,w)=>a+w.total,0);
+$('#lb').textContent=(mo+1)+'월에 받을 예상 급여';
+$('#total').textContent=won(tot);
+const nx=ws.find(w=>w.pd>=today&&w.total>0);
+$('#sub').textContent=nx?('다음 급여일 '+fm(nx.pd)+' · 예상 '+won(nx.total)):'다가오는 급여일에 계산할 근무가 없어요';
+const byDay={},pds=new Set(ws.map(w=>w.pd));
+const pl={};shifts.forEach(s=>{(pl[s.date]=pl[s.date]||new Set()).add(s.place);const c=calc(s);if(c)byDay[s.date]=(byDay[s.date]||0)+c.base+c.prem});
+let h=DOW.map((d,i)=>'<div class="dow'+(i==0?' su':i==6?' sa':'')+'">'+d+'</div>').join('');
+const first=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+for(let i=0;i<first;i++)h+='<div class="cell blank"></div>';
+for(let d=1;d<=n;d++){
+const k=pre+pad(d),dw=(first+d-1)%7,p=byDay[k],has=!!pl[k];
+h+='<button class="cell'+(dw==0?' su':'')+(has?' has':'')+(k==today?' tdy':'')+(k==sel?' sel':'')+(pds.has(k)?' pd':'')+'" data-d="'+k+'"><span class="d">'+d+'</span>'+bar(pl[k])+'<span class="p">'+(p?short(p):(has?'·':''))+'</span></button>';
+}
+$('#grid').innerHTML=h;
+$('#payttl').textContent=(mo+1)+'월 급여일 내역';
+$('#pays').innerHTML=mw.length?mw.map(w=>{
+const moved=ymd(w.fri)!==w.pd;
+return '<div class="item"><div><div>'+fm(w.pd)+' 지급'+(moved?' (공휴일로 변경)':'')+'</div><div class="t">'+fm(ymd(w.mo))+'~'+fm(ymd(w.sun))+' 근무 · '+hf(w.hrs)+'</div><div class="t">기본 '+won(w.base)+' + 가산 '+won(w.prem)+' + 주휴 '+(w.hrs>=15?won(w.allow):'없음(주 15시간 미만)')+'</div>'+(w.open?'<div class="t warn">종료 미정 '+w.open+'건은 제외했어요</div>':'')+'</div><div class="a">'+won(w.total)+'</div></div>'}).join(''):'<div class="empty">이 달에 지급될 급여가 아직 없어요.</div>';
+const sd=dt(sel);
+$('#dayttl').textContent=(sd.getMonth()+1)+'월 '+sd.getDate()+'일 '+DOW[sd.getDay()]+'요일';
+$('#mw').textContent=won(wf(sel))+' ('+sel.slice(0,4)+'년)';
+const ds=shifts.filter(s=>s.date==sel);
+$('#list').innerHTML=ds.length?ds.map(s=>{
+const c=calc(s);
+const t=c?(s.start+'–'+s.end+' · 휴게 '+c.brk+'분(무급) · '+hf(c.h)+(c.p?' (가산 '+hf(c.p/60)+')':'')):(s.start+'~ 종료 미정 <input type="time" data-fill="'+s.id+'" aria-label="종료 시간">');
+const alt=s.alt?'<div class="t warn">미확정 · 또는 '+s.alt+' <button class="lnk" data-swap="'+s.id+'">이 시간으로 바꾸기</button><button class="lnk" data-ok="'+s.id+'">확정</button></div>':'';
+return '<div class="item"><div><div><i class="dot" style="background:'+col(s.place)+'"></i>'+esc(s.place)+'</div><div class="t">'+t+'</div>'+alt+'</div><div><span class="a">'+(c?won(c.base+c.prem):'-')+'</span> <button class="del" data-del="'+s.id+'">삭제</button></div></div>'}).join(''):'<div class="empty">이 날 등록된 근무가 없어요. 아래에서 추가하세요.</div>';
+
+}
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){sel=b.dataset.d;render()}});
+$('#list').addEventListener('click',e=>{
+const t=e.target,id=t.dataset.del||t.dataset.swap||t.dataset.ok;if(!id)return;
+const s=shifts.find(x=>String(x.id)===id);
+if(t.dataset.del)shifts=shifts.filter(x=>x!==s);
+else if(t.dataset.swap){const o=s.end;s.end=s.alt;s.alt=o}
+else if(t.dataset.ok)s.alt='';
+save();render();
+});
+$('#list').addEventListener('change',e=>{const id=e.target.dataset.fill;if(!id||!e.target.value)return;shifts.find(x=>String(x.id)===id).end=e.target.value;save();render()});
+$('#prev').onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$('#next').onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$('#tdy').onclick=()=>{view=new Date();view.setDate(1);sel=today;render()};
+$('#place').value=PL.includes(last.place)?last.place:PL[0];$('#start').value=last.start;$('#end').value=last.end;
+function keep(){last={place:$('#place').value,start:$('#start').value||last.start,end:$('#end').value||last.end};save()}
+$('#place').addEventListener('change',()=>{last.place=$('#place').value;save()});
+['start','end'].forEach(i=>$('#'+i).addEventListener('change',keep));
+function times(s){
+const r=[],re=/(오전|오후)?\s*(\d{1,2})\s*(?:시|:)\s*(?:(\d{1,2})\s*분?|(반))?/g;let m;
+while((m=re.exec(s))){let h=+m[2];const mi=m[4]?30:(m[3]?+m[3]:0);if(m[1]==='오후'&&h<12)h+=12;if(m[1]==='오전'&&h===12)h=0;if(h>24||mi>59)continue;r.push(pad(h%24)+':'+pad(mi))}
+return r;
+}
+function resolve(day,month,dow){
+const t=new Date(),c=[];
+if(month){[t.getFullYear(),t.getFullYear()+1].forEach(y=>c.push(new Date(y,month-1,day)))}
+else{[-1,0,1,2].forEach(o=>c.push(new Date(t.getFullYear(),t.getMonth()+o,day)))}
+const ok=c.filter(d=>d.getDate()===day&&(dow===null||d.getDay()===dow));
+ok.sort((a,b)=>Math.abs(a-t)-Math.abs(b-t));
+return ok[0]||null;
+}
+$('#nlgo').onclick=()=>{
+const dflt=$('#place').value,msg=[];
+let n=0;
+$('#nl').value.split(/\n+/).forEach(raw=>{
+let line=raw.trim();if(!line)return;
+let alt='';
+line=line.replace(/\(([^)]*)\)/g,(m,g)=>{alt=g;return ' '});
+let nb='';const bm=line.match(/휴게(?:시간)?\s*(\d{1,3})\s*(시간|분)?/);if(bm){nb=bm[2]==='시간'?+bm[1]*60:+bm[1];line=line.replace(bm[0],' ')}
+const dm=line.match(/(\d{1,2})\s*일/);if(!dm)return;const place=PL.find(p=>raw.includes(p))||dflt;
+const mm=line.match(/(\d{1,2})\s*월/),wm=line.match(/([일월화수목금토])\s*요일/);
+const dow=wm?DOW.indexOf(wm[1]):null;
+const rest=line.replace(/\d{1,2}\s*월/,' ').replace(/\d{1,2}\s*일/,' ').replace(/[일월화수목금토]\s*요일/,' ');
+const d=resolve(+dm[1],mm?+mm[1]:0,dow);
+if(!d){msg.push('<span class="warn">날짜를 못 찾았어요: '+esc(raw)+'</span>');return}
+const ts=times(rest);
+if(!ts.length){msg.push('<span class="warn">시간을 못 읽었어요: '+esc(raw)+'</span>');return}
+const at=alt?times(alt):[];
+const s={id:Date.now()+n,date:ymd(d),place,brk:nb,start:ts[0],end:ts[1]||'',alt:at.length?at[at.length-1]:''};
+shifts=shifts.filter(x=>!(x.date===s.date&&x.start===s.start));
+shifts.push(s);n++;
+msg.push(fm(s.date)+' '+place+' '+s.start+(s.end?'–'+s.end:' 종료 미정')+(s.alt?' (또는 '+s.alt+')':'')+' 추가');
+});
+if(!n&&!msg.length)msg.push('<span class="warn">"27일 금요일 15시~22시"처럼 날짜와 시간을 적어 주세요.</span>');
+$('#nlmsg').innerHTML=msg.join('<br>');
+if(n){$('#nl').value='';keep();save();render()}
+};
+$('#f').addEventListener('submit',e=>{
+e.preventDefault();
+const st=$('#start').value,en=$('#end').value;const bv=$('#brk').value===''?'':Number($('#brk').value);
+if(!st||!en){$('#nlmsg').innerHTML='<span class="warn">시작, 종료 시간을 모두 입력해 주세요.</span>';return}
+const base=dt(sel),reps=Number($('#rep').value),place=$('#place').value;
+for(let i=0;i<reps;i++)shifts.push({id:Date.now()+i,date:ymd(add(base,7*i)),place,start:st,end:en,brk:bv,alt:''});
+$('#nlmsg').textContent='';keep();save();render();
+});
+render();
+</script>
+</body>
+</html>
